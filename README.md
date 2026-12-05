@@ -149,4 +149,4 @@ El resultado se escribe en `dist/linux/PORTUGUESA-TV-3.1.97-linux-amd64.deb`.
 
 ## Licencia y fuentes externas
 
-El paquete declara licencia MIT en [`data/resources/app/package.json`](data/resources/app/package.json). Consulta también las licencias y condiciones de cada proveedor integrado: que una API o un stream sea accesible no implica que su contenido se pueda redistribuir. Las marcas, gráficos y servicios de terceros conservan sus propias condiciones.
+El código fuente original de PORTUGUESA TV se distribuye bajo la licencia [MIT](LICENSE). Los gráficos, fuentes, pósters, listas de canales, enlaces a streams, marcas y demás contenido de terceros **no están cubiertos** por esa licencia; consulta [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) antes de reutilizarlos. Que una API o un stream sea accesible no implica que su contenido se pueda redistribuir.

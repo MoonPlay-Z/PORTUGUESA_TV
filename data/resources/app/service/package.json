@@ -1,0 +1,7 @@
+{
+  "name": "com.webosflux.portuguesatv.fidelity.service",
+  "version": "3.1.97",
+  "description": "PORTUGUESA TV portal catalog and playback resolver",
+  "main": "index.js",
+  "private": true
+}

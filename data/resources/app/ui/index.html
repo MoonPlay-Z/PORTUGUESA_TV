@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- webOS 25 can expose a real 3840×2160 viewport.  Do not pin it to the
+     1920px design canvas; app.js scales that canvas to the actual display. -->
+<meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>PORTUGUESA TV para Windows</title>
+<link rel="preconnect" href="https://lamovie.org" crossorigin>
+<link rel="dns-prefetch" href="https://lamovie.org">
+<link rel="preconnect" href="https://image.tmdb.org" crossorigin>
+<link rel="dns-prefetch" href="https://image.tmdb.org">
+<link rel="stylesheet" href="css/style.css?v=3.1.97">
+<link rel="stylesheet" href="css/ui-refresh.css?v=3.1.97">
+<link rel="stylesheet" href="css/clean.css?v=3.1.97">
+<link rel="stylesheet" href="css/settings-3196.css?v=3.1.97">
+<link rel="stylesheet" href="css/desktop-patches.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Text:wght@600;700&family=Source+Code+Pro:wght@500&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<!-- webOS 1.0-3.5 polyfills for legacy WebKit / Chromium -->
+<script>
+if (typeof Symbol === 'undefined') {
+  window.Symbol = Symbol = function (desc) { return '__sym_' + (desc || '') + '_' + Math.random(); };
+  Symbol.toPrimitive = window.Symbol.toPrimitive = '__toPrimitive__';
+  Symbol.iterator = window.Symbol.iterator = '__iterator__';
+  Symbol.toStringTag = window.Symbol.toStringTag = '__toStringTag__';
+} else if (!window.Symbol.toPrimitive) {
+  Symbol.toPrimitive = window.Symbol.toPrimitive = '__toPrimitive__';
+}
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function (search, start) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    if (len === 0) { return false; }
+    var n = start | 0, k = Math.max(n >= 0 ? n : len - Math.abs(n), 0);
+    while (k < len) {
+      if (search === o[k] || (search !== search && o[k] !== o[k])) { return true; }
+      k++;
+    }
+    return false;
+  };
+}
+if (!String.prototype.includes) {
+  String.prototype.includes = function (search, start) {
+    if (typeof start !== "number") { start = 0; }
+    if (start + search.length > this.length) { return false; }
+    return this.indexOf(search, start) !== -1;
+  };
+}
+if (!String.prototype.startsWith) {
+  String.prototype.startsWith = function (search, pos) {
+    pos = !pos || pos < 0 ? 0 : +pos;
+    return this.substring(pos, pos + search.length) === search;
+  };
+}
+if (!String.prototype.endsWith) {
+  String.prototype.endsWith = function (search, len) {
+    if (len === undefined || len > this.length) { len = this.length; }
+    return this.substring(len - search.length, len) === search;
+  };
+}
+if (typeof Object.assign !== "function") {
+  Object.assign = function (target) {
+    if (target == null) { throw new TypeError("Cannot convert undefined or null to object"); }
+    var to = Object(target);
+    for (var i = 1; i < arguments.length; i++) {
+      var src = arguments[i];
+      if (src != null) {
+        for (var k in src) {
+          if (Object.prototype.hasOwnProperty.call(src, k)) { to[k] = src[k]; }
+        }
+      }
+    }
+    return to;
+  };
+}
+if (!Math.trunc) {
+  Math.trunc = function (v) { v = +v; return (v - v % 1) || (!isFinite(v) || v === 0 ? v : v < 0 ? -0 : 0); };
+}
+if (!Array.prototype.find) {
+  Array.prototype.find = function (pred, thisArg) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    for (var i = 0; i < len; i++) {
+      var val = o[i];
+      if (pred.call(thisArg, val, i, o)) { return val; }
+    }
+    return undefined;
+  };
+}
+if (!Array.prototype.findIndex) {
+  Array.prototype.findIndex = function (pred, thisArg) {
+    if (this == null) { throw new TypeError("this is null or not defined"); }
+    var o = Object(this), len = o.length >>> 0;
+    for (var i = 0; i < len; i++) {
+      if (pred.call(thisArg, o[i], i, o)) { return i; }
+    }
+    return -1;
+  };
+}
+</script>
+</head>
+<body>
+<header id="pluto-playback-toolbar" class="pluto-playback-toolbar" aria-label="Controles de reproducción Pluto TV" hidden>
+  <button id="pluto-playback-return" type="button">Volver a PORTUGUESA TV</button>
+  <button id="pluto-playback-back" type="button" aria-label="Volver atrás en Pluto TV">Atrás</button>
+  <span class="pluto-playback-brand">Pluto TV</span>
+  <span id="pluto-playback-status" role="status" aria-live="polite"></span>
+</header>
+<div id="app">
+
+  <!-- ============================================================
+       WELCOME  (activity_welcome.xml + welcome_style)
+       design_width 1920 / design_width_in_dp 1280  ->  1dp = 1.5px
+       ============================================================ -->
+  <section id="screen-welcome" class="screen is-active">
+    <div class="welcome-brand-card">
+      <div class="welcome-logo"><img src="images/portuguesa-logo.png" alt="PORTUGUESA TV"></div>
+      <div class="welcome-name">PORTUGUESA TV</div>
+      <div class="welcome-badge">PC EDITION</div>
+      <div class="welcome-version">v3.1.97</div>
+      <div class="welcome-loading">
+        <div class="welcome-loader-bar"><div class="welcome-loader-fill"></div></div>
+        <img id="welcome-loading-img" alt="" src="assets/original/welcome/img_welcome_loading1.png" style="display:none">
+      </div>
+      <div class="welcome-free">Iniciando señal y catálogo…</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       HOME  (Portuguesa TV — PC Edition 3-column desktop shell)
+       ============================================================ -->
+  <section id="screen-home" class="screen">
+    <header id="pc-header-bar" class="pc-header-bar" role="banner">
+      <div class="pc-header-brand">
+        <img src="images/portuguesa-logo.png" alt="Logo de Portuguesa TV" class="pc-header-logo">
+        <div class="pc-header-brand-copy">
+          <span class="pc-header-title">Portuguesa TV</span>
+          <span class="pc-header-badge">PC EDITION</span>
+        </div>
+      </div>
+
+      <label class="pc-header-search" for="pc-global-search">
+        <span class="sr-only">Buscar canales, series o películas</span>
+        <svg class="pc-svg-ico pc-header-search-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input id="pc-global-search" type="search" class="pc-header-search-input" placeholder="Buscar canales, series o películas..." autocomplete="off" spellcheck="false">
+        <kbd class="pc-header-search-kbd">Ctrl+K</kbd>
+      </label>
+
+      <div class="pc-header-utils">
+        <div class="pc-header-status" id="pc-header-status" title="Calidad de señal">
+          <svg class="pc-svg-ico pc-header-wifi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <span id="pc-header-quality">1080p · 60 fps</span>
+        </div>
+        <button type="button" id="pc-btn-settings" class="pc-header-icon-btn" title="Ajustes de audio y video" aria-label="Ajustes de audio y video">
+          <svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+        </button>
+        <button type="button" id="pc-btn-profile" class="pc-header-icon-btn" title="Perfil de usuario" aria-label="Perfil de usuario">
+          <svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </button>
+        <div class="pc-header-clock-wrap">
+          <span id="pc-header-clock" class="pc-header-clock">--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="home-pages" class="home-pages"></div>
+    <div id="catalog-feedback" class="catalog-feedback" role="status" aria-live="polite" aria-busy="false" style="display:none">
+      <div class="catalog-feedback-mark" aria-hidden="true"></div>
+      <div class="catalog-feedback-copy">
+        <div id="catalog-feedback-title" class="catalog-feedback-title"></div>
+        <div id="catalog-feedback-detail" class="catalog-feedback-detail"></div>
+      </div>
+      <button id="catalog-feedback-retry" class="catalog-feedback-retry focusable" type="button" aria-label="Reintentar carga del catálogo" style="display:none">Reintentar</button>
+    </div>
+    <div class="home-sidebar-bg"></div>
+    <div id="home-tabs" class="home-tabs"></div>
+    <div class="home-port-credit">PORTUGUESA TV <span>PC EDITION</span></div>
+    <div id="home-notify" class="home-notify"></div>
+  </section>
+
+  <!-- ============================================================
+       VOD DETAILS  (activity_voddetails.xml)
+       ============================================================ -->
+  <section id="screen-detail" class="screen">
+    <div class="detail-left" id="detail-left"></div>
+    <div class="detail-player" id="detail-player"></div>
+    <div class="detail-buttons" id="detail-buttons"></div>
+    <div class="detail-bottom" id="detail-bottom"></div>
+  </section>
+
+  <!-- ============================================================
+       SEARCH  (activity_vodsearch.xml)
+       ============================================================ -->
+  <section id="screen-search" class="screen">
+    <div class="search-keyboard" id="search-keyboard"></div>
+    <div class="search-hot" id="search-hot">
+      <div class="search-hot-title">Búsqueda popular</div>
+      <div class="search-hot-refresh">Actualizar</div>
+      <div class="search-hot-total">Total: <span>10</span></div>
+      <div class="search-grid" id="search-hot-grid"></div>
+    </div>
+    <div class="search-results" id="search-results">
+      <div class="search-nav" id="search-nav"></div>
+      <div class="search-suggestions" id="search-suggestions"></div>
+      <div class="search-grid" id="search-result-grid"></div>
+      <div class="search-empty" id="search-empty">
+        <div class="search-empty-title">No hay resultados</div>
+        <div class="search-empty-hint h1">1. Intente nuevamente usando el nombre de la película, serie, director o actor para obtener un resultado más preciso.</div>
+        <div class="search-empty-hint h2">2. Para buscar canales en vivo, vaya a canales en vivo en modo de pantalla completa</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN COMPLETA DE UN RIEL  ("Ver más" del carrusel)
+       ============================================================ -->
+  <section id="screen-section" class="screen"></section>
+
+  <!-- ============================================================
+       SETTINGS  (activity_setting.xml)
+       ============================================================ -->
+  <section id="screen-settings" class="screen">
+    <div class="settings-menu" id="settings-menu"></div>
+    <div class="settings-right" id="settings-right"></div>
+  </section>
+
+  <!-- ============================================================
+       FULLSCREEN LIVE PLAYER  (layout_live_infobar.xml + frag_live_channel.xml)
+       ============================================================ -->
+  <section id="screen-player" class="screen">
+    <div class="player-stage" id="player-stage">
+      <div class="player-frame"></div>
+      <!-- Starfish honours preload="none" very aggressively: it starts VOD
+           with almost no decoded reserve, which makes a local authenticated
+           proxy look like it is stuttering.  Keep a normal media buffer. -->
+      <video id="player-video" class="player-video" preload="auto" playsinline webkit-playsinline></video>
+      <!-- Brief transition shown only while an episode advances automatically. -->
+      <div class="next-episode-loading" id="next-episode-loading">
+        <div class="next-episode-loading-text">El siguiente capítulo se está<br>cargando...</div>
+      </div>
+      <div class="player-status" id="player-status"></div>
+      <!-- Large, temporary hint shown when playback runs in Modo Fluido. -->
+      <div class="player-mode-hint" id="player-mode-hint"></div>
+      <div class="player-osd-icon" id="player-osd-icon"></div>
+
+      <!-- Design v2 — Portuguesa TV PC Edition: overlay superior (badge EN VIVO + favorito) -->
+      <div class="player-top-overlay" id="player-top-overlay">
+        <div class="player-live-badge" id="player-live-badge">
+          <span class="player-live-dot" id="player-live-dot"></span>
+          <span id="player-live-label">En vivo</span>
+        </div>
+        <button type="button" id="player-fav-btn" class="player-fav-btn focusable" title="Añadir canal actual a favoritos" aria-label="Añadir canal actual a favoritos">
+          <span class="player-fav-icon" id="player-fav-icon"><svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="player-fav-text" id="player-fav-text">Favorito</span>
+        </button>
+      </div>
+
+      <!-- Design v2 — Portuguesa TV PC Edition: overlay inferior (progreso + controles) -->
+      <div class="player-bottom-overlay" id="player-bottom-overlay">
+        <div class="player-progress" id="player-progress">
+          <div class="player-progress-fill" id="player-progress-fill"></div>
+          <div class="player-progress-thumb" id="player-progress-thumb"></div>
+        </div>
+        <div class="player-controls-row" id="player-controls-row">
+          <div class="player-ctl-cluster">
+            <button type="button" id="play-pause-btn" class="player-ctl-btn player-ctl-play focusable" title="Pausa / Reproducir (Espacio)" aria-label="Pausar reproducción">
+              <span id="play-pause-icon" class="pc-icon-slot"><svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></span>
+            </button>
+            <button type="button" id="mute-btn" class="player-ctl-btn player-ctl-mute focusable" title="Silenciar (M)" aria-label="Silenciar audio">
+              <span id="mute-icon" class="pc-icon-slot"><svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></span>
+            </button>
+            <input type="range" class="player-vol" id="player-vol" min="0" max="100" value="100" step="any" aria-label="Volumen">
+            <div class="player-ctl-titles">
+              <h1 id="player-channel-title">PORTUGUESA TV</h1>
+              <p id="player-channel-subtitle">Elige un canal o una película</p>
+            </div>
+          </div>
+          <div class="player-ctl-cluster player-ctl-cluster-right">
+            <button type="button" id="player-quality" class="player-quality-pill focusable" title="Cambiar calidad de video">1080p</button>
+            <button type="button" id="player-pip" class="player-ctl-btn player-ctl-icon focusable" title="Imagen en imagen (PiP)" aria-label="Imagen en imagen">
+              <svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+            </button>
+            <button type="button" id="player-fs" class="player-ctl-btn player-ctl-icon focusable" title="Pantalla completa (F)" aria-label="Pantalla completa">
+              <svg class="pc-svg-ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="desktop-player-tools" aria-label="Controles de escritorio">
+      <button type="button" id="desktop-aspect" class="desktop-tool-button desktop-tool-secondary" title="Cambiar el formato de imagen">▣ Formato: Pantalla completa</button>
+      <button type="button" id="desktop-cast-open" class="desktop-tool-button focusable" title="Transmitir a un televisor DLNA/UPnP">▣ Transmitir</button>
+      <button type="button" id="desktop-fullscreen" class="desktop-tool-button focusable" title="Pantalla completa (F11 o F)">⛶ Pantalla completa</button>
+    </div>
+    <div class="desktop-cast-overlay" id="desktop-cast-overlay" role="dialog" aria-modal="true" aria-labelledby="desktop-cast-title">
+      <div class="desktop-cast-panel">
+        <div class="desktop-cast-heading">
+          <div>
+            <div class="desktop-cast-kicker">PORTUGUESA TV 3.1.97 PC</div>
+            <div class="desktop-cast-title" id="desktop-cast-title">Transmitir a tu televisor</div>
+            <div class="desktop-cast-subtitle">Busca dispositivos DLNA / UPnP en tu red local</div>
+          </div>
+          <button type="button" id="desktop-cast-close" class="desktop-cast-close focusable" aria-label="Cerrar">×</button>
+        </div>
+        <div class="desktop-cast-status" id="desktop-cast-status">Preparado para buscar televisores compatibles.</div>
+        <div class="desktop-cast-list" id="desktop-cast-list"></div>
+        <div class="desktop-cast-footer">
+          <button type="button" id="desktop-cast-refresh" class="desktop-tool-button focusable">↻ Buscar dispositivos</button>
+          <button type="button" id="desktop-cast-stop" class="desktop-tool-button desktop-tool-secondary focusable">Detener transmisión</button>
+        </div>
+      </div>
+    </div>
+    <!-- Live Channel List Rail (Left Sidebar) -->
+    <div class="player-channels" id="player-channels"></div>
+    <!-- Live TV InfoBar -->
+    <div class="player-infobar" id="player-infobar"></div>
+    <!-- VOD InfoBar (from PORTUGUESA TV layout_mf_infobar.xml) -->
+    <div class="player-vod-infobar" id="player-vod-infobar">
+      <img class="vod-infobar-poster" id="vod-infobar-poster" alt="" src="assets/original/common/bg_placehoder_vertical.png">
+      <div class="vod-infobar-content">
+        <div class="vod-seekbar-row">
+          <span class="vod-time-current" id="vod-time-current">00:00:00</span>
+          <div class="vod-seekbar" id="vod-seekbar">
+            <div class="vod-seek-buffered" id="vod-seek-buffered"></div>
+            <div class="vod-seek-progress" id="vod-seek-progress"></div>
+            <div class="vod-seek-thumb" id="vod-seek-thumb"></div>
+          </div>
+          <span class="vod-time-total" id="vod-time-total">00:00:00</span>
+        </div>
+        <div class="vod-bottom-row">
+          <div class="vod-infobar-title" id="vod-infobar-title"></div>
+          <div class="vod-mode-badge" id="vod-mode-badge"></div>
+          <div class="vod-infobar-tips">
+            <div class="vod-tip"><img src="assets/original/common/icon_info_exit.png" alt=""><span>Salir</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_ok.png" alt=""><span>Pausa/Play</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_back.png" alt=""><span>-10s</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_fast.png" alt=""><span>+10s</span></div>
+            <div class="vod-tip"><img src="assets/original/common/icon_info_menu.png" alt=""><span>Ajustes (Abajo)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- VOD Subtitle Text Overlay -->
+    <div class="player-subtitles" id="player-subtitles"></div>
+
+    <!-- Season/episode browser (in-player). Netflix-style: seasons on the
+         left, episode list on the right; both scroll with focus. Replaces the
+         cramped season/group/episode pill rows of the reference panel. -->
+    <div class="player-episodes" id="player-episodes">
+      <div class="pe-head">
+        <div class="pe-title" id="pe-title"></div>
+        <div class="pe-sub" id="pe-sub"></div>
+      </div>
+      <div class="pe-body">
+        <div class="pe-seasons-col" id="pe-seasons-col">
+          <div class="pe-col-label">Temporadas</div>
+          <div class="pe-seasons scrollable" id="pe-seasons"></div>
+        </div>
+        <div class="pe-episodes-col">
+          <div class="pe-col-label" id="pe-season-label">Episodios</div>
+          <div class="pe-episodes scrollable" id="pe-episodes"></div>
+        </div>
+      </div>
+      <div class="pe-hint">
+        <span class="pe-key">OK</span><span class="pe-hint-text">Reproducir</span>
+        <span class="pe-key">BACK</span><span class="pe-hint-text">Volver</span>
+      </div>
+    </div>
+
+    <!-- VOD In-Player Bottom Settings (PlaySettingView)
+         Mirrors com.module.playsetting.view.PlaySettingView: one vertical
+         list of rows, each row = title + horizontal grid of 306x72 pills.
+         Rows are hidden when the portal has no data for them. -->
+    <div class="player-playsetting-view" id="player-playsetting-view">
+      <div class="psv-header">
+        <div class="psv-header-info">
+          <div class="psv-header-title" id="psv-header-title"></div>
+          <div class="psv-header-sub" id="psv-header-sub"></div>
+        </div>
+      </div>
+      <div class="psv-scroll scrollable" id="psv-scroll">
+        <!-- Chapter picker (series only; JS hides it for movies). -->
+        <div class="psv-row" id="psv-sec-selection">
+          <div class="psv-title">CAPÍTULOS</div>
+          <div id="psv-episodes-row"></div>
+        </div>
+
+        <!-- Two rows only: playback mode + audio, then screen format. -->
+        <div class="psv-row" id="psv-sec-player">
+          <div class="psv-title">REPRODUCCIÓN</div>
+          <div class="psv-grid scrollable" id="psv-player-row">
+            <button class="psv-btn focusable" id="psv-btn-p2">Normal</button>
+            <button class="psv-btn focusable" id="psv-btn-p1">Modo Fluido</button>
+            <button class="psv-btn focusable psv-btn-config" id="psv-btn-config">Audio y subtítulos</button>
+          </div>
+          <div class="psv-mode-help">Modo Fluido corrige películas con tirones. Puede tardar un poco más en iniciar.</div>
+        </div>
+
+        <div class="psv-row" id="psv-sec-aspect">
+          <div class="psv-title">PANTALLA</div>
+          <div class="psv-grid scrollable" id="psv-aspect-row">
+            <button class="psv-btn focusable" data-aspect="cover">Pantalla completa</button>
+            <button class="psv-btn focusable" data-aspect="contain">Normal</button>
+            <button class="psv-btn focusable" data-aspect="16-9">16:9</button>
+            <button class="psv-btn focusable" data-aspect="4-3">4:3</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live column picker (Categorías de TV). Kept outside the player screen
+       so it can be opened from the live home screen or from inside the player. -->
+  <div class="player-categories" id="player-categories">
+    <div class="pcat-head">
+      <div class="pcat-title">Categorías de TV</div>
+      <div class="pcat-sub" id="pcat-sub"></div>
+      <div class="pcat-close focusable" id="pcat-close">‹ Volver</div>
+    </div>
+    <div class="pcat-grid scrollable" id="pcat-grid"></div>
+  </div>
+
+  <!-- Modal Dialog: Ajuste de reproducir (SelectSubTitleAndAudioDialog).
+       Kept outside the player screen so the detail "Idioma" button can open
+       the same dialog over the details page, as the real app does. -->
+  <div class="dialog-playsettings-overlay" id="dialog-playsettings">
+      <div class="dialog-playsettings-box">
+        <div class="dps-header">Ajuste de reproducir</div>
+        <div class="dps-body scrollable">
+          <!-- Audio Row -->
+          <div class="dps-row" id="dps-row-audio">
+            <div class="dps-label">Audio</div>
+            <div class="dps-options scrollable" id="dps-audio-options"></div>
+          </div>
+          <!-- Calidad de vídeo -->
+          <div class="dps-row" id="dps-row-quality">
+            <div class="dps-label">Calidad</div>
+            <div class="dps-options" id="dps-quality-options"></div>
+          </div>
+          <!-- Subtítulo Switch -->
+          <div class="dps-row" id="dps-row-switch">
+            <div class="dps-label">Subtítulo</div>
+            <div class="dps-switch focusable" id="dps-sub-switch">
+              <span class="dps-switch-dot"></span>
+              <span class="dps-switch-text">OFF</span>
+            </div>
+          </div>
+          <!-- Subtitle Languages (visible when switch ON) -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-lang">
+            <div class="dps-label">Idioma</div>
+            <div class="dps-options scrollable" id="dps-lang-options"></div>
+          </div>
+          <!-- Subtitle Size -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-size">
+            <div class="dps-label">Tamaño</div>
+            <div class="dps-options" id="dps-size-options">
+              <button class="dps-btn focusable is-selected" data-size="normal">Normal</button>
+              <button class="dps-btn focusable" data-size="big">Grande</button>
+              <button class="dps-btn focusable" data-size="huge">Muy grande</button>
+              <button class="dps-btn focusable" data-size="small">Pequeño</button>
+            </div>
+          </div>
+          <!-- Subtitle Color Style -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-style">
+            <div class="dps-label">Color</div>
+            <div class="dps-options" id="dps-style-options">
+              <button class="dps-btn focusable is-selected" data-style="white"><span class="dps-color-preview white">Aa</span></button>
+              <button class="dps-btn focusable" data-style="yellow"><span class="dps-color-preview yellow">Aa</span></button>
+              <button class="dps-btn focusable" data-style="cyan"><span class="dps-color-preview cyan">Aa</span></button>
+              <button class="dps-btn focusable" data-style="lime"><span class="dps-color-preview lime">Aa</span></button>
+            </div>
+          </div>
+          <!-- Subtitle Background -->
+          <div class="dps-row dps-sub-subrow" id="dps-row-bg">
+            <div class="dps-label">Fondo</div>
+            <div class="dps-options" id="dps-bg-options">
+              <button class="dps-btn focusable is-selected" data-bg="outline">Contorno</button>
+              <button class="dps-btn focusable" data-bg="none">Sin fondo</button>
+              <button class="dps-btn focusable" data-bg="box">Caja negra</button>
+            </div>
+          </div>
+        </div>
+        <div class="dps-footer">
+          <button class="dps-exit-btn focusable" id="dps-btn-exit">Salida</button>
+        </div>
+      </div>
+    </div>
+
+  <!-- Modal Dialog: Actualizacion de la App (OTA) -->
+  <div class="dialog-update-overlay" id="dialog-update">
+    <div class="dialog-update-box">
+      <div class="du-header">
+        <div class="du-badge">ACTUALIZACIÓN DISPONIBLE</div>
+        <div class="du-title" id="du-title">Nueva versión disponible</div>
+        <div class="du-subtitle" id="du-version-subtitle">Versión 2.2.45</div>
+      </div>
+      <div class="du-body">
+        <div class="du-section-title">Novedades y mejoras:</div>
+        <div class="du-changelog scrollable" id="du-changelog"></div>
+        <div class="du-status" id="du-status-container" style="display:none;">
+          <div class="du-progress-bar-bg">
+            <div class="du-progress-bar-fill" id="du-progress-bar" style="width: 0%;"></div>
+          </div>
+          <div class="du-status-text" id="du-status-text">Descargando...</div>
+          <div class="du-status-subtext" id="du-status-subtext">Por favor no apagues la TV ni salgas de la aplicación.</div>
+        </div>
+      </div>
+      <div class="du-footer" id="du-footer-actions">
+        <button class="du-btn du-btn-primary focusable" id="du-btn-update">Actualizar ahora</button>
+        <button class="du-btn du-btn-secondary focusable" id="du-btn-later">Más tarde</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Administrador de Addons y Listas M3U -->
+  <div class="dialog-addons-overlay" id="dialog-addons">
+    <div class="dialog-addons-box">
+      <div class="da-header">
+        <div class="da-title">Addons y Listas de TV (M3U)</div>
+        <div class="da-subtitle">Extiende el catálogo de canales en vivo con listas IPTV externas (como en Kino APK)</div>
+      </div>
+      <div class="da-body scrollable">
+        <div class="da-section-title" style="margin-top: 4px !important;">Agregar Lista Personalizada (URL M3U / M3U8)</div>
+        <div class="da-custom-row">
+          <input type="url" id="da-custom-url" class="da-input focusable" autocomplete="off" spellcheck="false" placeholder="Pega o escribe la URL M3U / M3U8" />
+          <button class="da-btn da-btn-write focusable" id="da-btn-write-url">Escribir URL</button>
+          <button class="da-btn da-btn-add focusable" id="da-btn-add-custom">+ Agregar</button>
+        </div>
+
+        <div class="da-section-title">Listas Recomendadas (1-Clic para Instalar)</div>
+        <div class="da-presets" id="da-presets-list"></div>
+
+        <div class="da-section-title">Addons y Listas Instaladas</div>
+        <div class="da-installed" id="da-installed-list"></div>
+      </div>
+      <div class="da-footer">
+        <button class="da-exit-btn focusable" id="da-btn-exit">Cerrar / Volver</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Dialog: Teclado Virtual para URLs de Addons y Listas M3U -->
+  <div class="dialog-addons-overlay dialog-url-kb-overlay" id="dialog-url-kb" style="z-index: 1500 !important;">
+    <div class="dialog-url-kb-box">
+      <div class="url-kb-header">
+        <div class="url-kb-title">Escribir URL de Lista M3U / Addon</div>
+        <div class="url-kb-subtitle">Navega con las flechas del control y pulsa OK para escribir la URL</div>
+      </div>
+      <div class="url-kb-preview-bar">
+        <div class="url-kb-input-wrap">
+          <input type="text" id="url-kb-input" class="url-kb-input" readonly placeholder="https://" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="url-kb-actions">
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-backspace" title="Borrar carácter">Borrar</button>
+          <button class="url-kb-act-btn focusable" id="url-kb-btn-clear" title="Limpiar todo">Limpiar</button>
+          <button class="url-kb-act-btn url-kb-save-btn focusable" id="url-kb-btn-save">Listo</button>
+          <button class="url-kb-act-btn url-kb-cancel-btn focusable" id="url-kb-btn-cancel">Cancelar</button>
+        </div>
+      </div>
+      <div class="url-kb-grid" id="url-kb-grid"></div>
+    </div>
+  </div>
+
+</div>
+<!-- PC compatibility + native streaming adapters -->
+<script src="js/desktop-compat.js"></script>
+<script src="../node_modules/hls.js/dist/hls.min.js"></script>
+<script src="../node_modules/mpegts.js/dist/mpegts.js"></script>
+<script src="js/desktop-media.js"></script>
+<script src="js/desktop-video-intercept.js"></script>
+<script src="js/desktop-controls.js"></script>
+<script src="js/desktop-design.js"></script>
+<script src="data/portal.js"></script>
+<script src="data/catalog.js"></script>
+<script src="config/api.js"></script>
+<script src="js/app.js?v=3.1.97"></script>
+<script src="js/desktop-window.js"></script>
+</body>
+</html>

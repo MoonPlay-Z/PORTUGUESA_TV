@@ -1,0 +1,202 @@
+#!/usr/bin/env bash
+# PORTUGUESA TV 3.1.97 — lanzador para terminal (Linux)
+# Uso: ./xupertv-linux [opciones] [-- argumentos-para-electron]
+# Alias: ./portuguesa-tv
+
+set -eo pipefail
+
+APP_NAME="PORTUGUESA TV"
+APP_VERSION="3.1.97"
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  LINK_DIR="$(cd -P -- "$(dirname -- "$SOURCE")" && pwd)"
+  SOURCE="$(readlink -- "$SOURCE")"
+  case "$SOURCE" in /*) ;; *) SOURCE="$LINK_DIR/$SOURCE" ;; esac
+done
+SCRIPT_DIR="$(cd -P -- "$(dirname -- "$SOURCE")" && pwd)"
+APP_DIR="$SCRIPT_DIR/data/resources/app"
+PACKAGED_BIN="$SCRIPT_DIR/dist/linux/linux-unpacked/portuguesa-tv"
+
+USER_DATA="${PORTUGUESA_USER_DATA_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/portuguesa-tv}"
+SERVICE_PORT="${Portug_SERVICE_PORT:-8915}"
+RELAY_PORT="${Portug_RELAY_PORT:-8795}"
+FFMPEG="${Portug_FFMPEG_PATH:-}"
+GPU_PROFILE="${PORTUGUESA_GPU_PROFILE:-${XUPER_GPU_PROFILE:-}}"
+VERBOSE=0
+CHECK_ONLY=0
+EXTRA_ARGS=()
+
+usage() {
+  cat <<EOF
+$APP_NAME $APP_VERSION — lanzador de terminal
+
+Uso:
+  $(basename "$0") [opciones] [-- args-de-electron]
+
+Opciones:
+  -h, --help                 Muestra esta ayuda.
+  -V, --version              Muestra la versión.
+  -c, --check                Comprueba rutas, Electron, ffmpeg y puertos; no inicia la app.
+  -v, --verbose              Imprime qué ejecutable y rutas se están usando.
+      --user-data-dir DIR    Directorio de datos de usuario (por defecto: $USER_DATA).
+      --port PUERTO          Puerto del servicio local (defecto: $SERVICE_PORT).
+      --relay-port PUERTO    Puerto del relay FFmpeg (defecto: $RELAY_PORT).
+      --gpu-profile PERFIL   auto | nvidia | amd_intel | opengl | low_end.
+      --ffmpeg RUTA          Ruta explícita a ffmpeg.
+      --no-sandbox           Desactiva el sandbox (necesario si se corre como root).
+  --                         Todo lo que sigue se pasa tal cual a Electron.
+
+Variables de entorno admitidas:
+  Portug_SERVICE_PORT, Portug_RELAY_PORT, Portug_FFMPEG_PATH,
+  PORTUGUESA_GPU_PROFILE (o la antigua XUPER_GPU_PROFILE),
+  PORTUGUESA_USER_DATA_DIR, XDG_CONFIG_HOME.
+
+Ejemplos:
+  ./xupertv-linux --verbose
+  ./xupertv-linux --port 8916 --gpu-profile opengl
+  ./xupertv-linux --check
+EOF
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -h|--help) usage; exit 0 ;;
+    -V|--version) echo "$APP_VERSION"; exit 0 ;;
+    -c|--check) CHECK_ONLY=1; shift ;;
+    -v|--verbose) VERBOSE=1; shift ;;
+    --user-data-dir) USER_DATA="$2"; shift 2 ;;
+    --user-data-dir=*) USER_DATA="${1#*=}"; shift ;;
+    --port) SERVICE_PORT="$2"; shift 2 ;;
+    --port=*) SERVICE_PORT="${1#*=}"; shift ;;
+    --relay-port) RELAY_PORT="$2"; shift 2 ;;
+    --relay-port=*) RELAY_PORT="${1#*=}"; shift ;;
+    --gpu-profile) GPU_PROFILE="$2"; shift 2 ;;
+    --gpu-profile=*) GPU_PROFILE="${1#*=}"; shift ;;
+    --ffmpeg) FFMPEG="$2"; shift 2 ;;
+    --ffmpeg=*) FFMPEG="${1#*=}"; shift ;;
+    --no-sandbox) EXTRA_ARGS+=("--no-sandbox"); shift ;;
+    --) shift; EXTRA_ARGS+=("$@"); break ;;
+    *) EXTRA_ARGS+=("$1"); shift ;;
+  esac
+done
+
+note() { printf '[portuguesa-tv] %s\n' "$*" >&2; }
+fail() { printf '[portuguesa-tv] ERROR: %s\n' "$*" >&2; exit 1; }
+
+# ---------------------------------------------------------------- comprobaciones
+[ -d "$APP_DIR" ] || fail "no se encontró la app en: $APP_DIR"
+
+case "$SERVICE_PORT" in
+  ''|*[!0-9]*) fail "el puerto de servicio debe ser numérico: $SERVICE_PORT" ;;
+esac
+case "$RELAY_PORT" in
+  ''|*[!0-9]*) fail "el puerto del relay debe ser numérico: $RELAY_PORT" ;;
+esac
+
+case "$GPU_PROFILE" in
+  ''|auto|nvidia|amd_intel|opengl|low_end) ;;
+  *) fail "perfil inválido '$GPU_PROFILE'. Use auto, nvidia, amd_intel, opengl o low_end." ;;
+esac
+
+# ------------------------------------------------------------------- ffmpeg
+if [ -z "$FFMPEG" ]; then
+  for candidate in \
+    "$APP_DIR/node_modules/ffmpeg-static/ffmpeg" \
+    "$SCRIPT_DIR/dist/linux/linux-unpacked/resources/app.asar.unpacked/node_modules/ffmpeg-static/ffmpeg"
+  do
+    if [ -x "$candidate" ]; then FFMPEG="$candidate"; break; fi
+  done
+fi
+if [ -z "$FFMPEG" ] && command -v ffmpeg >/dev/null 2>&1; then
+  FFMPEG="$(command -v ffmpeg)"
+fi
+if [ -n "$FFMPEG" ] && [ -f "$FFMPEG" ]; then
+  chmod +x "$FFMPEG" 2>/dev/null || true
+fi
+
+# ------------------------------------------------------------------- electron
+find_electron() {
+  # Primero el código fuente del repo (incluye los cambios sin recompilar).
+  local e="$APP_DIR/node_modules/electron/dist/electron"
+  if [ -x "$e" ]; then printf 'local:%s\n' "$e"; return 0; fi
+  if command -v electron >/dev/null 2>&1; then
+    printf 'path:%s\n' "$(command -v electron)"; return 0
+  fi
+  # Si no hay fuente, usar la compilación .deb desempaquetada.
+  if [ -x "$PACKAGED_BIN" ]; then
+    printf 'packaged:%s\n' "$PACKAGED_BIN"
+    return 0
+  fi
+  return 1
+}
+
+ELECTRON_INFO="$(find_electron || true)"
+if [ -z "$ELECTRON_INFO" ]; then
+  fail "no se encontró Electron. Instale las dependencias con:
+    cd '$APP_DIR' && npm install
+  o use el paquete .deb instalado en '$SCRIPT_DIR/dist/linux'."
+fi
+EXEC_TYPE="${ELECTRON_INFO%%:*}"
+EXEC_BIN="${ELECTRON_INFO#*:}"
+
+# ------------------------------------------------------------------- usuario
+mkdir -p "$USER_DATA" || fail "no se puede crear el directorio de datos: $USER_DATA"
+
+PROFILE_FILE="$USER_DATA/gpu-profile.json"
+if [ -n "$GPU_PROFILE" ] || [ ! -f "$PROFILE_FILE" ]; then
+  # Si el usuario no eligió perfil, respetar el guardado por la UI (Linux: opengl).
+  selected="${GPU_PROFILE:-opengl}"
+  printf '{"profile": "%s", "updatedAt": %s}\n' "$selected" "$(date +%s%3N 2>/dev/null || date +%s)" > "$PROFILE_FILE"
+fi
+
+if [ "$(id -u)" -eq 0 ]; then
+  case " ${EXTRA_ARGS[*]} " in
+    *" --no-sandbox "*) ;;
+    *) note "ejecutando como root: agregando --no-sandbox"; EXTRA_ARGS+=("--no-sandbox") ;;
+  esac
+fi
+
+# ------------------------------------------------------------------- entorno
+export Portug_USERDATA_DIR="$USER_DATA"
+export Portug_SERVICE_PORT="$SERVICE_PORT"
+export Portug_RELAY_PORT="$RELAY_PORT"
+export Portug_FFMPEG_PATH="$FFMPEG"
+export FFMPEG_BIN="$FFMPEG"
+# Compatibilidad con el nombre anterior (por si algún módulo heredado lo lee).
+export XUPER_USERDATA_DIR="$USER_DATA"
+export XUPER_SERVICE_PORT="$SERVICE_PORT"
+export XUPER_RELAY_PORT="$RELAY_PORT"
+export XUPER_FFMPEG_PATH="$FFMPEG"
+
+if [ "$CHECK_ONLY" -eq 1 ]; then
+  echo "$APP_NAME $APP_VERSION — comprobación del entorno"
+  echo "  directorio de la app : $APP_DIR"
+  echo "  datos de usuario     : $USER_DATA"
+  echo "  ejecutable           : $EXEC_BIN ($EXEC_TYPE)"
+  echo "  ffmpeg               : ${FFMPEG:-no encontrado (funciones de video degradadas)}"
+  echo "  perfil GPU           : $(grep -o '"profile"[^,]*' "$PROFILE_FILE" 2>/dev/null || echo '?')"
+  echo "  servicio / relay     : $SERVICE_PORT / $RELAY_PORT"
+  if (exec 3<>"/dev/tcp/127.0.0.1/$SERVICE_PORT") 2>/dev/null; then
+    echo "  puerto $SERVICE_PORT     : OCUPADO (puede haber otra instancia corriendo)"
+    exec 3<&- 3>&- 2>/dev/null || true
+  else
+    echo "  puerto $SERVICE_PORT     : libre"
+  fi
+  exit 0
+fi
+
+if [ "$VERBOSE" -eq 1 ]; then
+  note "app       : $APP_DIR"
+  note "ejecutable: $EXEC_BIN ($EXEC_TYPE)"
+  note "user data : $USER_DATA"
+  note "ffmpeg    : ${FFMPEG:-deshabilitado}"
+  note "puertos   : $SERVICE_PORT / $RELAY_PORT"
+  note "args      : ${EXTRA_ARGS[*]}"
+fi
+
+# El binario empaquetado ya trae la app dentro; con electron hay que pasarle la ruta.
+if [ "$EXEC_TYPE" = "packaged" ]; then
+  exec "$EXEC_BIN" "--user-data-dir=$USER_DATA" "${EXTRA_ARGS[@]}"
+else
+  exec "$EXEC_BIN" "$APP_DIR" "--user-data-dir=$USER_DATA" "${EXTRA_ARGS[@]}"
+fi

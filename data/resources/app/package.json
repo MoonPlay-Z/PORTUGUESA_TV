@@ -1,0 +1,45 @@
+{
+  "name": "portuguesa-tv",
+  "productName": "PORTUGUESA TV",
+  "desktopName": "portuguesa-tv",
+  "version": "3.1.97",
+  "pcVersion": "2.0.0",
+  "description": "PORTUGUESA TV PC Edition — TV y streaming para escritorio Linux y Windows.",
+  "author": "PORTUGUESA TV",
+  "homepage": "https://github.com/Jeremy200045/XuperTV-PC",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux deb --x64"
+  },
+  "dependencies": {
+    "hls.js": "1.7.4",
+    "mpegts.js": "1.8.2",
+    "ffmpeg-static": "5.3.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "tv.portuguesa.desktop",
+    "productName": "PORTUGUESA TV",
+    "artifactName": "PORTUGUESA-TV-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "../../../dist/linux"
+    },
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/ffmpeg-static/ffmpeg"
+    ],
+    "linux": {
+      "target": "deb",
+      "category": "AudioVideo",
+      "packageCategory": "video",
+      "syncDesktopName": true,
+      "icon": "build/icon.png",
+      "maintainer": "PORTUGUESA TV"
+    }
+  }
+}

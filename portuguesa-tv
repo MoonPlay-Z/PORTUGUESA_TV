@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Alias con el nombre actual de la app. La lógica está en xupertv-linux.
+SOURCE="$(readlink -f -- "${BASH_SOURCE[0]}" 2>/dev/null || printf '%s' "${BASH_SOURCE[0]}")"
+exec "$(dirname -- "$SOURCE")/xupertv-linux" "$@"

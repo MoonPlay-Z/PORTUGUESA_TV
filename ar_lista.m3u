@@ -1,0 +1,67 @@
+#EXTM3U
+
+# Deportes
+#EXTINF:-1 tvg-id="" tvg-name="ESPN Argentina" tvg-logo="http://108.175.13.7/logo/8a45b816d656ab711a85fab4.png" group-title="Deportes",ESPN Argentina
+http://108.175.13.7/live/2ab57901-a816-40eb-9351-df6dbb3a33eb/8d37e0cb7c403a57/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="ESPN Premium Argentina" tvg-logo="http://108.175.13.7/logo/594b46397b9c76692680f39c.png" group-title="Deportes",ESPN Premium Argentina
+http://108.175.13.7/live/2ab57901-a816-40eb-9351-df6dbb3a33eb/5abefe66e80584e3/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="TyC Sports" tvg-logo="http://108.175.13.7/logo/5e0220b80f00a8ad4fa27791.png" group-title="Deportes",TyC Sports
+http://108.175.13.7/live/2ab57901-a816-40eb-9351-df6dbb3a33eb/d3a1fbf796c305e8/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://dl.dropbox.com/scl/fi/94eeopucgsq13w2dj777o/fifa-world-cup-2026-white.10e0b37b.png?rlkey=ivjbmcqfm74k0mwauquz9l650&st=awqw007k&dl=0" group-title="Deportes", DSPORTS
+https://bufaloweb.com/bufalo9/tracks-v3a1/mono.ts.m3u8
+#EXTINF:-1 tvg-logo="https://assets.football-logos.cc/logos/tournaments/1500x1500/fifa-world-cup-2026--white.10e0b37b.png" group-title="Deportes", DSPORTS 1
+https://s2.bufaloweb.com/bufalo9/index.m3u8
+#EXTINF:-1 tvg-logo="https://assets.football-logos.cc/logos/tournaments/1500x1500/fifa-world-cup-2026--white.10e0b37b.png" group-title="Deportes", DSPORTS 2
+https://s2.bufaloweb.com/bufalo10/index.m3u8
+#EXTINF:-1 tvg-logo="https://assets.football-logos.cc/logos/tournaments/1500x1500/fifa-world-cup-2026--white.10e0b37b.png" group-title="Deportes", DSPORTS +
+https://s2.bufaloweb.com/bufalo11/index.m3u8
+#EXTINF:0 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/8/83/DSports2.png" group-title="Deportes", DSPORTS 2 HD
+http://dalive.site:8080/WGZNTW1IbldIa0crKzRPYlpYMTgxdk43RVNHRWhqL1FOeGxrUVdTYXJjND0
+#EXTINF:0 tvg-id="TNT SPORTS PREMIUM.ar" tvg-name="TNT SPORTS PREMIUM" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhFGKqUAU9_m8xAypVgs44ZuoQCaMoaXAMvLHC0YRY_bD6LLYCTFXLw18eYTN1zV2TkR1P3E4mIPlyYus7nOEkk0ws29Gc2uyQj-X_0-qvWsxa5NAGE7lnCsJMThrgOoBdE930AxpzpXQyHfkr2M3oBvFUvKXvTt-Yo-5uBmbHUTzwKntbgwJhcTrF0nEs/s200/472970723_600071056130905_7686830705336578560_n.png" group-title="Deportes", TNT SPORTS Premium
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36
+https://joy.nx-pc.edge-apps.net/hls/hg35c-k15n6-nn351-lje0m.m3u8
+#EXTINF:0 tvg-id="ESPN PREMIUM.ar" tvg-name="ESPN PREMIUM" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEifAvhv6KpqU-k2oz-q8WYx-4xxhQ-VFb-6v6uE5w9e9xGiLTVqfnvuj_VLFJfhnQU3G6oZrGNupI5rv9WRM-_GSsZpi9zdqIpT2ZHMx0BOP7lev64k0FSzLWOGV1mHY1VmsOXENBihGDWlbO6Jy52LfGALpDEDiLU0NhPZziVvowWf0RvIX0xluoF_M-k/s200/789-removebg-preview.png" group-title="Deportes", ESPN Premium
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36
+https://joy.nx-pc.edge-apps.net/hls/56cl9-6dffj-hb9op-hik52.m3u8
+#EXTINF:-1 tvg-id="TyCSports.ar" tvg-logo="https://pbs.twimg.com/profile_images/1571906658581856258/_Yrzet08_400x400.jpg" group-title="Deportes", TyC SPORTS
+http://38.44.109.41:8003/play/a02l/index.m3u8
+#EXTINF:-1 tvg-id="ESPN 2 A" tvg-logo="https://iili.io/JKrdO5x.png" group-title="Deportes", ESPN 2 (Opc 1)
+http://191.97.14.162:8000/play/a016/index.m3u8
+#EXTINF:-1 tvg-id="ESPN.2.Arg.co" tvg-name="ESPN 2 (Arg)" tvg-logo="https://static.wikia.nocookie.net/logopedia/images/2/22/ESPN2_2006.svg/revision/latest/scale-to-width-down/1000?cb=20200105155601&path-prefix=es" group-title="Deportes", ESPN 2 (Opc 2)
+http://181.78.14.26:4000/play/a02p/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN 2 HD
+http://179.1.199.50:9000/play/a05n/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN HD
+http://179.1.199.50:9000/play/a05t/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN 3 HD
+http://179.1.199.50:9000/play/a061/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN 4 HD
+http://179.1.199.50:9000/play/a07f/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN 5 HD
+http://179.1.199.50:9000/play/a082/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN 6 HD
+http://179.1.199.50:9000/play/a062/index.m3u8
+#EXTINF:0 group-title="Deportes", ESPN 7 HD
+http://179.1.199.50:9000/play/a01j/index.m3u8
+
+# Noticias
+#EXTINF:-1 tvg-id="" tvg-name="América TV" tvg-logo="http://108.175.13.7/logo/c493c5213be894ab8d6ba211.png" group-title="Noticias",América TV
+http://108.175.13.7/live/2ab57901-a816-40eb-9351-df6dbb3a33eb/3efede5b07adc931/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="El Trece" tvg-logo="http://108.175.13.7/logo/d497063e7ab3e294e52d4130.png" group-title="Noticias",El Trece
+http://108.175.13.7/live/2ab57901-a816-40eb-9351-df6dbb3a33eb/c41befc99769c7cf/index.m3u8
+#EXTINF:-1 tvg-id="" tvg-name="Telefe" tvg-logo="http://108.175.13.7/logo/54a194c0aae0ddb75479b8fa.png" group-title="Noticias",Telefe
+http://108.175.13.7/live/2ab57901-a816-40eb-9351-df6dbb3a33eb/ccde72482689d465/index.m3u8
+
+#EXTINF:-1 tvg-id="TN A" tvg-logo="https://i.postimg.cc/XvnBmg9w/tn.png" group-title="Noticias", TN HD
+https://dai.google.com/linear/hls/event/5OEEtA9FR-yrvhNE5K8PQQ/master.m3u8
+#EXTINF:-1 tvg-id="LN +" tvg-name="LN +" tvg-logo="https://i.imgur.com/BCWbGf9.png" group-title="Noticias", LN+ HD
+https://broker.cdn.rcs.net.ar/mnp/lnmas_hls/playlist.m3u8
+#EXTINF:-1 tvg-id="Telefe.ar" tvg-name="Telefe" tvg-logo="https://i.postimg.cc/3RL18YkS/Telefe.png" group-title="Noticias", Telefe HD
+http://bestpmp.cloud:2052/202604dari26/2026dari3335/630380
+#EXTINF:0 tvg-logo="https://i.postimg.cc/3RL18YkS/Telefe.png" group-title="Noticias", Telefe SD
+http://dalive.site:8080/UjVsOVU0dmVoQXJ2WUQ0dzVmbXZGci9MdlQ4dkdReEZ2TmQ3MWZwVllSVT0
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/CINECITY2023/cinecity/refs/heads/cinecity.net/logos/buenos-aires/CHtelefe.png" group-title="Noticias", Telefe
+http://cdn-abc.xyz:2086/CanalesVen/NF8sq6nCEq/108795
+#EXTINF:-1 tvg-id="El Trece" tvg-name="El Trece" tvg-logo="https://i.ibb.co/rfsd2VjZ/cda5c6e2dbc9ea21957ba4ca3105f64f-removebg-preview.png" group-title="Noticias", El Trece
+https://broker.cdn.rcs.net.ar/mnp/el13_hls/playlist.m3u8

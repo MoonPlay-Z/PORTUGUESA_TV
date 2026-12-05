@@ -1,0 +1,18 @@
+{
+  "id": "com.webosflux.portuguesatv.fidelity",
+  "version": "3.1.97",
+  "vendor": "webosflux",
+  "type": "web",
+  "main": "index.html",
+  "title": "PORTUGUESA TV",
+  "icon": "images/icon-portug-cristiancodev.png",
+  "largeIcon": "images/icon-large-portug-cristiancodev.png",
+  "resolution": "1280x720",
+  "bgColor": "#000000",
+  "bgImage": "",
+  "spinnerOnLaunch": false,
+  "uiRevision": 2,
+  "disableBackHistoryAPI": true,
+  "requiredACG": [],
+  "requiredPermissions": []
+}
